@@ -1,0 +1,37 @@
+<div class="user-detail-container">
+  <h2>🔍 User Detail (async pipe pattern)</h2>
+
+  <!--
+    async pipe subscribes to userWithPosts$ automatically.
+    While loading → shows the @else #loading block.
+    When data arrives → unwraps it into the local variable "data".
+    On component destroy → unsubscribes automatically.
+  -->
+  @if (userWithPosts$ | async; as data) {
+
+  <div class="user-profile">
+    <h3>{{ data.user.name }}</h3>
+    <p>📧 {{ data.user.email }}</p>
+    @if (data.user.company) {
+    <p>🏢 {{ data.user.company.name }}</p>
+    }
+    @if (data.user.address) {
+    <p>📍 {{ data.user.address.city }}</p>
+    }
+  </div>
+
+  <div class="posts-section">
+    <h4>Recent Posts ({{ data.posts.length }})</h4>
+    @for (post of data.posts; track post.id) {
+    <div class="post-card">
+      <strong>{{ post.title | titlecase }}</strong>
+      <p>{{ post.body | slice:0:100 }}...</p>
+    </div>
+    }
+  </div>
+
+  } @else {
+  <!-- Shown while userWithPosts$ hasn't emitted yet -->
+  <p class="loading">⏳ Loading user and posts...</p>
+  }
+</div>
